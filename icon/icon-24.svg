@@ -1,0 +1,35 @@
+<!-- Copyright (c) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Pixel-snapped for the 24 px frame, the Windows 11 taskbar size at 100% scale. -->
+  <defs>
+    <linearGradient id="arrow-top" gradientUnits="userSpaceOnUse" x1="6.95" y1="1.08" x2="17.05" y2="6.92">
+      <stop offset="0" stop-color="#4AA3F7"/>
+      <stop offset="1" stop-color="#0F6CBD"/>
+    </linearGradient>
+    <linearGradient id="arrow-bottom" gradientUnits="userSpaceOnUse" x1="6.95" y1="17.08" x2="17.05" y2="22.92">
+      <stop offset="0" stop-color="#4AA3F7"/>
+      <stop offset="1" stop-color="#0F6CBD"/>
+    </linearGradient>
+    <linearGradient id="drive-top" gradientUnits="userSpaceOnUse" x1="3.63" y1="5.17" x2="20.37" y2="14.83">
+      <stop offset="0" stop-color="#CDD5DE"/>
+      <stop offset="1" stop-color="#A2AEBC"/>
+    </linearGradient>
+    <linearGradient id="drive-front" gradientUnits="userSpaceOnUse" x1="3.63" y1="9.17" x2="20.37" y2="18.83">
+      <stop offset="0" stop-color="#6F7D8F"/>
+      <stop offset="1" stop-color="#4B5768"/>
+    </linearGradient>
+    <clipPath id="drive">
+      <rect x="2" y="8" width="20" height="8" rx="1"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#drive)">
+    <rect x="2" y="8" width="20" height="4" fill="url(#drive-top)"/>
+    <rect x="2" y="12" width="20" height="4" fill="url(#drive-front)"/>
+  </g>
+  <rect x="4" y="13" width="3" height="1" fill="#6CCB5F"/>
+
+  <path d="M10 1H14V3H17L12 7L7 3H10Z" fill="url(#arrow-top)"/>
+  <path d="M10 23H14V21H17L12 17L7 21H10Z" fill="url(#arrow-bottom)"/>
+</svg>

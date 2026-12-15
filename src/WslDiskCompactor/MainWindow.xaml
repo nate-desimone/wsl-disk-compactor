@@ -1,0 +1,137 @@
+<!-- Copyright (c) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: MIT -->
+<ui:FluentWindow x:Class="WslDiskCompactor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="WSL Disk Compactor" Height="760" Width="780" MinHeight="620" MinWidth="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ApplicationBackgroundBrush}"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        SourceInitialized="Window_SourceInitialized" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Grid>
+        <Grid Margin="24,44,24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <ui:InfoBar Grid.Row="0" Margin="0,0,0,12" IsClosable="True"
+                        IsOpen="{Binding IsStatusOpen, Mode=TwoWay}"
+                        Severity="{Binding StatusSeverity}"
+                        Title="{Binding StatusTitle}"
+                        Message="{Binding StatusMessage}"/>
+
+            <Grid Grid.Row="1" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="WSL distro" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Text="Pick the distro whose virtual disk should be compacted."/>
+                </StackPanel>
+                <ui:Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}"/>
+            </Grid>
+
+            <ListBox Grid.Row="2" MinHeight="110" MaxHeight="190" Margin="0,0,0,12" HorizontalContentAlignment="Stretch"
+                     ItemsSource="{Binding Distros}" SelectedItem="{Binding SelectedDistro, Mode=TwoWay}"
+                     IsEnabled="{Binding IsNotBusy}" SelectionMode="Single">
+                <ListBox.Resources>
+                    <!-- The selected row has an accent background, so only the unselected row uses the gray brush. -->
+                    <Style x:Key="SecondaryText" TargetType="TextBlock">
+                        <Setter Property="FontSize" Value="12"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter Property="Opacity" Value="0.85"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.Resources>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding VhdPath}" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{Binding StateText}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,12">
+                <ui:Button Appearance="Primary" Content="Compact" MinWidth="110" Command="{Binding CompactCommand}"/>
+                <ui:Button Content="Cancel" MinWidth="90" Margin="8,0,0,0" Command="{Binding CancelCommand}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Margin="0,0,0,12">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsProgressVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="{Binding ProgressText}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                <ProgressBar Height="4" Minimum="0" Maximum="100"
+                             Value="{Binding ProgressValue, Mode=OneWay}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}"/>
+            </StackPanel>
+
+            <Grid Grid.Row="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <ItemsControl Grid.Column="0" ItemsSource="{Binding Steps}" VerticalAlignment="Top">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="{Binding Glyph}" Width="20" FontFamily="Segoe UI Symbol"/>
+                                <TextBlock Text="{Binding Title}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBox x:Name="LogBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                             TextWrapping="NoWrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                    <ui:HyperlinkButton Grid.Row="1" Margin="0,6,0,0" Content="Open log folder" Click="OpenLogFolder_Click"/>
+                </Grid>
+            </Grid>
+        </Grid>
+        <ui:TitleBar Title="WSL Disk Compactor" Height="40" Background="Transparent" VerticalAlignment="Top">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon x:Name="TitleBarIcon"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+    </Grid>
+</ui:FluentWindow>

@@ -1,0 +1,54 @@
+<!-- Copyright (c) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: MIT -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>WslDiskCompactor</RootNamespace>
+    <AssemblyName>WslDiskCompactor</AssemblyName>
+    <!-- .NET Framework 4.8.1 runs an AnyCPU exe natively on ARM64. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <!-- 32-bit processes see a redirected System32 and could not find the real wsl.exe. -->
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Generated from icon\*.svg by icon\build-icon.ps1. -->
+    <ApplicationIcon>Assets\WslDiskCompactor.ico</ApplicationIcon>
+    <StartupObject>WslDiskCompactor.Program</StartupObject>
+    <!-- The WPF-UI assemblies are embedded and resolved by name at run time, so no redirects apply. -->
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <HelperImageDir>$(MSBuildThisFileDirectory)..\..\helper-image\out\</HelperImageDir>
+    <HelperImageX64>$(HelperImageDir)wsl-compactor-helper-x64.tar.gz</HelperImageX64>
+    <HelperImageArm64>$(HelperImageDir)wsl-compactor-helper-arm64.tar.gz</HelperImageArm64>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile against the vendored assemblies but do not copy them next to the exe. Program.ResolveEmbeddedAssembly loads them from the resources below. -->
+    <Reference Include="..\..\lib\WPF-UI\*.dll" Private="False" />
+    <EmbeddedResource Include="..\..\lib\WPF-UI\*.dll" LogicalName="EmbeddedAssemblies.%(Filename)%(Extension)" Link="EmbeddedAssemblies\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\WslDiskCompactor.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(HelperImageX64)" LogicalName="HelperImage.x64.tar.gz" Link="HelperImage.x64.tar.gz" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The ARM64 image has to be built on an ARM64 machine and copied here, so a build without it still works. -->
+  <ItemGroup Condition="Exists('$(HelperImageArm64)')">
+    <EmbeddedResource Include="$(HelperImageArm64)" LogicalName="HelperImage.arm64.tar.gz" Link="HelperImage.arm64.tar.gz" />
+  </ItemGroup>
+
+  <Target Name="RequireHelperImages" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(HelperImageX64)')" Text="The x64 helper image is missing. Run helper-image\build-helper.ps1 first." />
+    <Warning Condition="!Exists('$(HelperImageArm64)')" Text="The ARM64 helper image is missing, so this build will not run on ARM64. Run helper-image\build-helper.ps1 on an ARM64 machine and copy helper-image\out here." />
+  </Target>
+</Project>

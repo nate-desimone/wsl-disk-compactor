@@ -1,0 +1,35 @@
+<!-- Copyright (c) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: MIT -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Pixel-snapped for the 32 px frame. -->
+  <defs>
+    <linearGradient id="arrow-top" gradientUnits="userSpaceOnUse" x1="9.55" y1="1.78" x2="22.45" y2="9.22">
+      <stop offset="0" stop-color="#4AA3F7"/>
+      <stop offset="1" stop-color="#0F6CBD"/>
+    </linearGradient>
+    <linearGradient id="arrow-bottom" gradientUnits="userSpaceOnUse" x1="9.55" y1="22.78" x2="22.45" y2="30.22">
+      <stop offset="0" stop-color="#4AA3F7"/>
+      <stop offset="1" stop-color="#0F6CBD"/>
+    </linearGradient>
+    <linearGradient id="drive-top" gradientUnits="userSpaceOnUse" x1="4.42" y1="6.81" x2="27.58" y2="20.19">
+      <stop offset="0" stop-color="#CDD5DE"/>
+      <stop offset="1" stop-color="#A2AEBC"/>
+    </linearGradient>
+    <linearGradient id="drive-front" gradientUnits="userSpaceOnUse" x1="4.42" y1="11.81" x2="27.58" y2="25.19">
+      <stop offset="0" stop-color="#6F7D8F"/>
+      <stop offset="1" stop-color="#4B5768"/>
+    </linearGradient>
+    <clipPath id="drive">
+      <rect x="2" y="11" width="28" height="10" rx="1.5"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#drive)">
+    <rect x="2" y="11" width="28" height="5" fill="url(#drive-top)"/>
+    <rect x="2" y="16" width="28" height="5" fill="url(#drive-front)"/>
+  </g>
+  <rect x="5" y="18" width="4" height="1" fill="#6CCB5F"/>
+
+  <path d="M14 1H18V5H22L16 10L10 5H14Z" fill="url(#arrow-top)"/>
+  <path d="M14 31H18V27H22L16 22L10 27H14Z" fill="url(#arrow-bottom)"/>
+</svg>
