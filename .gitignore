@@ -1,0 +1,22 @@
+# Visual Studio / MSBuild
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.cache
+
+# Helper image build output (rebuilt by helper-image/build-helper.ps1)
+helper-image/out/
+helper-image/cache/
+
+# Icon preview (written by icon/build-icon.ps1 -Preview)
+icon/out/
+
+# Python
+__pycache__/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
